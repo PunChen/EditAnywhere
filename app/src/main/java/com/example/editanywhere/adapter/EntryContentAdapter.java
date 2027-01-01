@@ -115,6 +115,8 @@ public class EntryContentAdapter extends BaseAdapter<Content, EntryContentAdapte
         });
 
         viewHolder.cb_content_item.setVisibility(entry.getShowContentCheckBox() ? View.VISIBLE : View.GONE);
+        // 复用 ViewHolder 时先移除旧监听器，避免 setChecked 触发上一个条目遗留的监听器，导致勾选状态被写乱
+        viewHolder.cb_content_item.setOnCheckedChangeListener(null);
         viewHolder.cb_content_item.setChecked(entryContentItem.getChecked());
         viewHolder.cb_content_item.setOnCheckedChangeListener((compoundButton, checked) -> {
             setContentItemChecked(entryContentItem, checked);
@@ -256,9 +258,10 @@ public class EntryContentAdapter extends BaseAdapter<Content, EntryContentAdapte
         handler.sendMessage(message);
     }
 
-    public void setEntryContentShowCheckBox(boolean checked) {
-        // 数据库更新
-        entry.setShowContentCheckBox(!entry.getShowContentCheckBox());
+    public void toggleEntryContentShowCheckBox() {
+        if (entry == null) return;
+        // 以适配器当前持有的 entry 状态为准，避免 Activity 中的引用过期后重复取反
+        boolean checked = !entry.getShowContentCheckBox();
         EntryService.getInstance(activity).saveEntryShowContentCheckBox(entry.getId(), checked, new EntryServiceCallback<Entry>() {
             @Override
             public void onSuccess(Entry result) {
