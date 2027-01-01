@@ -109,7 +109,9 @@ public class EntryInfoActivity extends AppCompatActivity {
     }
 
     private void setEntryContentShowCheckBox() {
-        entryContentAdapter.setEntryContentShowCheckBox(!entry.getShowContentCheckBox());
+        if (entryContentAdapter != null) {
+            entryContentAdapter.toggleEntryContentShowCheckBox();
+        }
     }
 
     private void showAddEntryContentAlertDialog() {
@@ -147,11 +149,12 @@ public class EntryInfoActivity extends AppCompatActivity {
         dialog.show(); // 显示对话框
     }
 
-    private void updateViewWithEntry(Entry result, Content addContent) {
+    private void updateViewWithEntry(Entry result) {
         this.entry = result;
         initViewByEntry();
         if (entryContentAdapter != null) {
-            entryContentAdapter.onDataSetInsertOneSync(0, addContent);
+            // 使用数据库返回的最新词条内容刷新列表，保证适配器内部 entry/list 与数据库状态一致
+            entryContentAdapter.initList(result);
         }
     }
 
@@ -167,7 +170,7 @@ public class EntryInfoActivity extends AppCompatActivity {
                         new EntryServiceCallback<Entry>() {
                             @Override
                             public void onSuccess(Entry result) {
-                                updateViewWithEntry(result, addContent);
+                                updateViewWithEntry(result);
                             }
 
                             @Override
